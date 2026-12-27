@@ -38,16 +38,11 @@ impl AppState {
     /// Used by event validation to skip `is_valid_window` for windows we have
     /// info about, even if they aren't yet managed (e.g., during Created events).
     fn is_known_window(&self, wid: u64) -> bool {
-        if self.find_window_workspace(wid).is_some() {
+        #[cfg(test)]
+        if self.injected_window_info.contains_key(&wid) {
             return true;
         }
-        #[cfg(test)]
-        {
-            if self.injected_window_info.contains_key(&wid) {
-                return true;
-            }
-        }
-        false
+        self.find_window_workspace(wid).is_some()
     }
 
     /// Reconcile workspaces after monitor configuration change.

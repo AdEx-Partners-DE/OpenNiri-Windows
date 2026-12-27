@@ -329,10 +329,12 @@ mod tests {
             IpcCommand::FocusMonitorRight,
             IpcCommand::MoveWindowToMonitorLeft,
             IpcCommand::MoveWindowToMonitorRight,
+            IpcCommand::Resize { delta: i32::MIN },
+            IpcCommand::Resize { delta: i32::MAX },
             IpcCommand::Resize { delta: 100 },
             IpcCommand::Resize { delta: -50 },
             IpcCommand::Scroll { delta: 150.5 },
-            IpcCommand::Scroll { delta: -75.0 },
+            IpcCommand::Scroll { delta: -75.5 },
             IpcCommand::QueryWorkspace,
             IpcCommand::QueryFocused,
             IpcCommand::QueryAllWindows,
@@ -377,7 +379,7 @@ mod tests {
     fn test_all_response_types_roundtrip() {
         let responses = vec![
             IpcResponse::Ok,
-            IpcResponse::error("Test error"),
+            IpcResponse::error("Failed to process: \"window\" with <special> & chars"),
             IpcResponse::WorkspaceState {
                 columns: 5,
                 windows: 10,
@@ -385,6 +387,14 @@ mod tests {
                 focused_window: 1,
                 scroll_offset: 200.5,
                 total_width: 4000,
+            },
+            IpcResponse::WorkspaceState {
+                columns: 3,
+                windows: 5,
+                focused_column: 1,
+                focused_window: 0,
+                scroll_offset: -123.5,
+                total_width: 2400,
             },
             IpcResponse::FocusedWindow {
                 window_id: Some(12345),
@@ -397,7 +407,17 @@ mod tests {
                 window_index: 0,
             },
             IpcResponse::WindowList {
-                windows: vec![window_info(1, Some(0)), window_info(2, None)],
+                windows: vec![
+                    WindowInfo {
+                        title: "日本語タイトル 中文标题 🎉".into(),
+                        ..window_info(1, Some(0))
+                    },
+                    WindowInfo {
+                        title: "Floating Window".into(),
+                        is_focused: false,
+                        ..window_info(2, None)
+                    },
+                ],
             },
             IpcResponse::WindowList { windows: vec![] },
             IpcResponse::FocusedWindowInfo {
