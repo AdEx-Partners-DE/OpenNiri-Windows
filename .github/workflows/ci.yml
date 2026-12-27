@@ -143,9 +143,21 @@ jobs:
         run: cargo clippy --locked --all -- -D warnings
 
       - name: Audit dependencies
+        shell: pwsh
         run: |
-          cargo install cargo-audit --locked
-          cargo audit
+          # Verify the official RustSec release before extraction. Fetch fresh advisories on every run.
+          $version = '0.23.0'
+          $sha256 = 'aafeb61206730029601a72e669a12231f8674427e6248d02f6cb382cb36d56b4'
+          $name = "cargo-audit-x86_64-pc-windows-msvc-v$version"
+          $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
+          $url = "https://github.com/rustsec/rustsec/releases/download/cargo-audit/v$version/$name.zip"
+          Invoke-WebRequest -Uri $url -OutFile $archive -ErrorAction Stop
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $sha256) {
+            throw 'cargo-audit checksum mismatch'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $env:RUNNER_TEMP -ErrorAction Stop
+          & (Join-Path $env:RUNNER_TEMP "$name/cargo-audit.exe") audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   release:
     needs: build
