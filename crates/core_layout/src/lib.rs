@@ -828,8 +828,8 @@ impl Workspace {
             return;
         }
         // Search downward from current index
-        for i in cur..col.len() {
-            if !self.minimized_windows.contains(&col.windows[i]) {
+        for (i, window) in col.windows.iter().enumerate().skip(cur) {
+            if !self.minimized_windows.contains(window) {
                 self.focused_window_in_column = i;
                 return;
             }
@@ -868,9 +868,9 @@ impl Workspace {
         }
 
         // Search downward then upward for a visible window
-        for i in cur..col.len() {
-            if !self.minimized_windows.contains(&col.windows[i]) {
-                return Some(col.windows[i]);
+        for &window in col.windows.iter().skip(cur) {
+            if !self.minimized_windows.contains(&window) {
+                return Some(window);
             }
         }
         for i in (0..cur).rev() {
