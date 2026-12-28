@@ -335,6 +335,7 @@ impl AppState {
 
                 for (monitor_id, workspace) in &self.workspaces {
                     // Tiled windows
+                    let mut placements = None;
                     for (col_idx, column) in workspace.columns().iter().enumerate() {
                         for (win_idx, &window_id) in column.windows().iter().enumerate() {
                             // Enumeration skips cloaked windows; read those directly.
@@ -348,17 +349,16 @@ impl AppState {
 
                             let executable = get_process_executable(process_id).unwrap_or_default();
 
-                            // Get rect from computed placements
-                            let rect = self
-                                .monitors
-                                .get(monitor_id)
-                                .map(|m| workspace.compute_placements(m.work_area))
-                                .and_then(|placements| {
-                                    placements
-                                        .into_iter()
-                                        .find(|p| p.window_id == window_id)
-                                        .map(|p| p.rect)
+                            let rect = placements
+                                .get_or_insert_with(|| {
+                                    self.monitors
+                                        .get(monitor_id)
+                                        .map(|m| workspace.compute_placements(m.work_area))
+                                        .unwrap_or_default()
                                 })
+                                .iter()
+                                .find(|p| p.window_id == window_id)
+                                .map(|p| p.rect)
                                 .unwrap_or_else(|| Rect::new(0, 0, 0, 0));
 
                             windows.push(openniri_ipc::WindowInfo {
@@ -635,6 +635,63 @@ mod tests {
             }
             other => panic!("Expected HealthInfo, got {:?}", other),
         }
+    }
+
+    #[test]
+    fn test_query_all_windows_scopes_placements_to_workspace_and_request() {
+        use openniri_ipc::IpcRect;
+
+        let mut state = paused_state(two_monitors());
+        let first = state.workspaces.get_mut(&1).unwrap();
+        first.set_gap(0);
+        first.set_outer_gap(0);
+        first.insert_window(10, Some(640)).unwrap();
+        first.insert_window_in_column(11, 0).unwrap();
+        first.mark_minimized(10);
+
+        let second = state.workspaces.get_mut(&2).unwrap();
+        second.insert_window(20, None).unwrap();
+        second.toggle_fullscreen();
+        second
+            .add_floating(21, Rect::new(2000, 50, 400, 300))
+            .unwrap();
+
+        let query = |state: &mut AppState| {
+            let IpcResponse::WindowList { mut windows } =
+                state.handle_command(IpcCommand::QueryAllWindows)
+            else {
+                panic!("expected window list");
+            };
+            // Workspace iteration order is unspecified. Preserve the order within each one.
+            windows.sort_by_key(|w| w.monitor_id);
+            windows
+                .into_iter()
+                .map(|w| (w.window_id, w.rect))
+                .collect::<Vec<_>>()
+        };
+        let zero = IpcRect::new(0, 0, 0, 0);
+        let floating = IpcRect::new(2000, 50, 400, 300);
+        assert_eq!(
+            query(&mut state),
+            [
+                (10, zero.clone()),
+                (11, IpcRect::new(0, 0, 640, 1040)),
+                (20, IpcRect::new(1920, 0, 1920, 1040)),
+                (21, floating.clone())
+            ]
+        );
+
+        state.workspaces.get_mut(&1).unwrap().mark_restored(10);
+        state.monitors.remove(&2);
+        assert_eq!(
+            query(&mut state),
+            [
+                (10, IpcRect::new(0, 0, 640, 520)),
+                (11, IpcRect::new(0, 520, 640, 520)),
+                (20, zero),
+                (21, floating)
+            ]
+        );
     }
 
     #[test]
