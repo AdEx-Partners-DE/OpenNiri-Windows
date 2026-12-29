@@ -152,6 +152,9 @@ Config file:
 
 - `%APPDATA%\openniri\config\config.toml`
 
+See the [multi-agent workspace profiles](docs/CONFIGURATION.md#multi-agent-workspace-profiles)
+for example layouts and window rules for T3 Code, Jarvis comparisons and review calls.
+
 State data:
 
 - `%APPDATA%\openniri\data\workspace-state.json`

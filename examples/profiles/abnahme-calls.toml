@@ -1,0 +1,37 @@
+# Menschliche Abnahme und Calls · Fokus. Alle Namen sind synthetische Annahmen.
+[layout]
+gap = 12
+outer_gap = 20
+default_column_width = 1200
+min_column_width = 900
+max_column_width = 1600
+centering_mode = "center"
+
+[[window_rules]]
+match_executable = "ms-teams.exe"
+match_title = "^Anrufsteuerung$"
+action = "ignore"
+
+[[window_rules]]
+match_executable = "ms-teams.exe"
+match_title = "^Besprechung: "
+action = "float"
+width = 640
+height = 480
+
+[[window_rules]]
+match_executable = "msedge.exe"
+match_title = "^Abnahme: "
+action = "tile"
+
+[[window_rules]]
+match_executable = "Code.exe"
+match_title = "Prüfprotokoll"
+action = "float"
+width = 660
+height = 580
+
+[[window_rules]]
+match_executable = "T3 Code.exe"
+match_title = "^Hinweis: "
+action = "ignore"

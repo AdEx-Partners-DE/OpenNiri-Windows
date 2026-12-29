@@ -9,6 +9,7 @@ As of 2026-02-07, this project has not had a tagged public release yet. All work
 
 ### Added
 
+- Three [multi-agent workspace profiles](docs/CONFIGURATION.md#multi-agent-workspace-profiles) for T3 Code, Jarvis comparisons and review calls
 - `tools/sandbox/run-sandbox-e2e.ps1`: end-to-end test in a disposable Windows Sandbox covering tiling, hotkeys, focus, focus-follows-mouse, cursor latency, stop and crash recovery
 
 - CI now provisions MinGW and uses `stable-x86_64-pc-windows-gnu`, with a release metadata gate that enforces tag/version/changelog consistency (iter 48)
