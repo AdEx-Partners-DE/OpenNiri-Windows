@@ -690,6 +690,95 @@ mod tests {
     // ========================================================================
 
     #[test]
+    fn test_multi_agent_workspace_profiles() {
+        use config::CenteringModeConfig::{Center, JustInView};
+        use config::WindowAction::{Float, Ignore, Tile};
+
+        let profiles = [
+            ("t3-steuerung", (6, 6, 600, 400, 800, JustInView)),
+            ("jarvis-vergleich", (10, 10, 850, 600, 1000, JustInView)),
+            ("abnahme-calls", (12, 20, 1200, 900, 1600, Center)),
+        ];
+        let chrome = "Chrome_WidgetWin_1";
+        let t3 = "T3 Code.exe";
+        let edge = "msedge.exe";
+        let tile = Some((Tile, None));
+        let ignore = Some((Ignore, None));
+        let float = |w, h| Some((Float, Some((w, h))));
+        // Expected matches in profile order. None distinguishes fallback tiling
+        // from an explicit tile rule, even though both produce the same action.
+        #[rustfmt::skip]
+        let windows = [
+            ("t3 CODE.EXE", "Befehlspalette", chrome, [float(680, 420), None, None]),
+            (t3, "Befehlspalette", "chrome_WidgetWin_1", [tile, None, None]),
+            (t3, "Hinweis: fertig", chrome, [ignore, ignore, ignore]),
+            (t3, "Steuerung", chrome, [tile, float(620, 480), None]),
+            ("WindowsTerminal.exe", "Shell", "Terminal", [tile, None, None]),
+            (edge, "Dokumentation A", chrome, [tile, None, None]),
+            (edge, "Jarvis: Details zu B", chrome, [None, float(720, 560), None]),
+            (edge, "Jarvis: details zu B", chrome, [None, tile, None]),
+            (edge, "Jarvis: Ergebnis A", chrome, [None, tile, None]),
+            (edge, "Jarvis: Ergebnis A", "Other", [None, None, None]),
+            ("other.exe", "Jarvis: Ergebnis A", chrome, [None, None, None]),
+            ("Code.exe", "A - Prüfprotokoll", chrome, [None, tile, float(660, 580)]),
+            ("ms-teams.exe", "Anrufsteuerung", chrome, [None, None, ignore]),
+            ("ms-teams.exe", "Besprechung: Abnahme", chrome, [None, None, float(640, 480)]),
+            (edge, "Abnahme: A", chrome, [None, None, tile]),
+        ];
+
+        for (index, (name, expected_layout)) in profiles.into_iter().enumerate() {
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../examples/profiles")
+                .join(format!("{name}.toml"));
+            let mut config = Config::load_from_path(&path).unwrap();
+            let warnings = config.validate();
+            assert!(warnings.is_empty(), "{name}: {warnings:?}");
+            assert_eq!(config.window_rules.len(), 5, "{name}");
+            let layout = &config.layout;
+            assert_eq!(
+                (
+                    layout.gap,
+                    layout.outer_gap,
+                    layout.default_column_width,
+                    layout.min_column_width,
+                    layout.max_column_width,
+                    layout.centering_mode,
+                ),
+                expected_layout,
+                "{name}"
+            );
+            let state = AppState::new_with_config(config, test_monitors());
+            assert_eq!(
+                state.compiled_rules.len(),
+                state.config.window_rules.len(),
+                "{name}"
+            );
+            for (exe, title, class, expected) in windows {
+                let context = format!("{name}: {exe} / {title} / {class}");
+                let matched = state
+                    .compiled_rules
+                    .iter()
+                    .any(|r| r.matches(class, title, exe));
+                assert_eq!(matched, expected[index].is_some(), "{context}");
+                let (action, size) = expected[index].unwrap_or((Tile, None));
+                assert_eq!(
+                    state.evaluate_window_rules(class, title, exe),
+                    action,
+                    "{context}"
+                );
+                if let Some((width, height)) = size {
+                    let original = Rect::new(0, 0, 100, 100);
+                    assert_eq!(
+                        state.get_floating_rect_from_rules(class, title, exe, &original),
+                        Rect::new(0, 0, width, height),
+                        "{context}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
     fn test_window_rule_evaluation() {
         let rule = |class: Option<&str>,
                     title: Option<&str>,

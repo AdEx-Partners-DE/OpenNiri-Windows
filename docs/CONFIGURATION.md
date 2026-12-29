@@ -29,6 +29,7 @@ openniri-cli reload
 - [window_rules](#window_rules)
 - [Available Commands](#available-commands)
 - [Example Configurations](#example-configurations)
+  - [Multi-agent workspace profiles](#multi-agent-workspace-profiles)
 - [Validation Rules](#validation-rules)
 
 ---
@@ -298,6 +299,26 @@ Command names are case-insensitive (e.g., `"Focus_Left"` and `"focus_left"` are 
 ---
 
 ## Example Configurations
+
+### Multi-agent workspace profiles
+
+Each file is a standalone example. Choose one as a starting point for `config.toml`.
+To keep existing settings, merge the values into your existing `[layout]` table
+and insert the `[[window_rules]]` entries before any broader rules they should
+override. OpenNiri uses the first matching rule. It does not switch profiles
+automatically or assign these windows to specific monitors.
+
+| Profile | Default column width | Focus mode | Window rules |
+|---|---:|---|---|
+| [T3 control](../examples/profiles/t3-steuerung.toml) | 600 px | `just_in_view` | Tile T3 Code, Windows Terminal and Edge documentation. Float the T3 command palette at 680 × 420. |
+| [Jarvis comparison](../examples/profiles/jarvis-vergleich.toml) | 850 px | `just_in_view` | Tile Edge results and the VS Code review log side by side. Float Jarvis details and the T3 control window. |
+| [Review and calls](../examples/profiles/abnahme-calls.toml) | 1200 px | `center` | Tile the Edge review page. Float the Teams meeting and VS Code review log. Leave call controls unmanaged. |
+
+The executable names, window classes and German titles are synthetic examples.
+Adapt them to your apps and language. For example, the Jarvis profile floats
+`Jarvis: Details zu B` because `^Jarvis: Details` precedes the broader `^Jarvis: `
+rule. All three profiles ignore T3 notices starting with `Hinweis: `.
+Ignored windows can still be visible during screen sharing.
 
 ### 1. Basic setup -- just gaps and column width
 

@@ -1,0 +1,38 @@
+# Jarvis-Ergebnisvergleich · Vergleich. Alle Namen sind synthetische Annahmen.
+[layout]
+gap = 10
+outer_gap = 10
+default_column_width = 850
+min_column_width = 600
+max_column_width = 1000
+centering_mode = "just_in_view"
+
+[[window_rules]]
+match_executable = "msedge.exe"
+match_title = "^Jarvis: Details"
+action = "float"
+width = 720
+height = 560
+
+[[window_rules]]
+match_executable = "msedge.exe"
+match_title = "^Jarvis: "
+match_class = "^Chrome_WidgetWin_1$"
+action = "tile"
+
+[[window_rules]]
+match_executable = "Code.exe"
+match_title = "Prüfprotokoll"
+action = "tile"
+
+[[window_rules]]
+match_executable = "T3 Code.exe"
+match_title = "^Hinweis: "
+action = "ignore"
+
+[[window_rules]]
+match_executable = "T3 Code.exe"
+match_title = "^Steuerung$"
+action = "float"
+width = 620
+height = 480

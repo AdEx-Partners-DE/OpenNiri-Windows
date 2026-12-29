@@ -1,0 +1,35 @@
+# T3-Steuerung · Kompakt. Alle Namen sind synthetische Annahmen.
+[layout]
+gap = 6
+outer_gap = 6
+default_column_width = 600
+min_column_width = 400
+max_column_width = 800
+centering_mode = "just_in_view"
+
+# Spezialfälle stehen vor der allgemeineren T3-Regel.
+[[window_rules]]
+match_executable = "T3 Code.exe"
+match_title = "^Befehlspalette$"
+match_class = "^Chrome_WidgetWin_1$"
+action = "float"
+width = 680
+height = 420
+
+[[window_rules]]
+match_executable = "T3 Code.exe"
+match_title = "^Hinweis: "
+action = "ignore"
+
+[[window_rules]]
+match_executable = "T3 Code.exe"
+action = "tile"
+
+[[window_rules]]
+match_executable = "WindowsTerminal.exe"
+action = "tile"
+
+[[window_rules]]
+match_executable = "msedge.exe"
+match_title = "^Dokumentation"
+action = "tile"
